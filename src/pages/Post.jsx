@@ -35,32 +35,36 @@ export default function Post() {
     return post ? (
         <div className="py-8">
             <Container>
-                <div className="w-full flex justify-center mb-4 relative border rounded-xl p-2">
-                    <img
-                        src={appwriteService.getFilePreview(post.featuredImage)}
-                        alt={post.title}
-                        className="rounded-xl"
-                    />
+                <div className="max-w-3xl mx-auto">
+                    <div className="relative mb-6 w-full overflow-hidden rounded-xl border border-ink-100 bg-ink-50">
+                        <img
+                            src={appwriteService.getFilePreview(post.featuredImage)}
+                            alt={post.title}
+                            className="w-full max-h-[480px] object-cover"
+                        />
 
-                    {isAuthor && (
-                        <div className="absolute right-6 top-6">
-                            <Link to={`/edit-post/${post.$id}`}>
-                                <Button bgColor="bg-green-500" className="mr-3">
-                                    Edit
+                        {isAuthor && (
+                            <div className="absolute right-4 top-4 flex gap-2 rounded-full bg-ink-900/60 p-1.5 backdrop-blur">
+                                <Link to={`/edit-post/${post.$id}`}>
+                                    <Button bgColor="bg-moss-500 hover:bg-moss-600" className="shadow-none">
+                                        Edit
+                                    </Button>
+                                </Link>
+                                <Button
+                                    bgColor="bg-brick-500 hover:bg-brick-600"
+                                    className="shadow-none"
+                                    onClick={deletePost}
+                                >
+                                    Delete
                                 </Button>
-                            </Link>
-                            <Button bgColor="bg-red-500" onClick={deletePost}>
-                                Delete
-                            </Button>
-                        </div>
-                    )}
-                </div>
-                <div className="w-full mb-6">
-                    <h1 className="text-2xl font-bold">{post.title}</h1>
-                </div>
-                <div className="browser-css">
-                    {parse(post.content)}
+                            </div>
+                        )}
                     </div>
+                    <div className="mb-6 w-full">
+                        <h1 className="font-display text-3xl font-semibold text-ink-900">{post.title}</h1>
+                    </div>
+                    <div className="browser-css">{parse(post.content)}</div>
+                </div>
             </Container>
         </div>
     ) : null;

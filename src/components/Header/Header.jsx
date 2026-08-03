@@ -35,33 +35,33 @@ function Header() {
   },
   ]
   return (
-    <header className='py-3 shadow bg-gray-500'>
-    <Container>
-    <nav className='flex'>
-    <div className='mr-4'>
-    <Link to="/">
-      <Logo width='70px'/>
-
-    </Link>
-    </div>
-    <ul className='flex ml-auto'>
-    {navItems.map((item)=>
-    item.active ? (<li key={item.name}
-    >
-    <button onClick={()=>navigate(item.slug)} className='inline-block px-6 py-2 duration-200 hover:bg-blue-100 rounded-full'>{item.name}</button>
-    </li>): null
-   )}
-   {authStatus && (
-  <li>
-  <LogoutBtn/>
-  </li>
-   )}
-    </ul>
-
-
-  
-    </nav>
-    </Container>
+    <header className='sticky top-0 z-20 border-b border-ink-100 bg-paper/90 py-3 backdrop-blur'>
+      <Container>
+        <nav className='flex items-center'>
+          <Link to="/" className="mr-6">
+            <Logo width='150px' />
+          </Link>
+          <ul className='ml-auto flex items-center gap-1'>
+            {navItems.map((item) =>
+              item.active ? (
+                <li key={item.name}>
+                  <button
+                    onClick={() => navigate(item.slug)}
+                    className='inline-block rounded-full px-4 py-2 text-sm font-medium text-ink-700 duration-150 hover:bg-ink-100 hover:text-ink-900'
+                  >
+                    {item.name}
+                  </button>
+                </li>
+              ) : null
+            )}
+            {authStatus && (
+              <li className="ml-1">
+                <LogoutBtn />
+              </li>
+            )}
+          </ul>
+        </nav>
+      </Container>
     </header>
   )
 }

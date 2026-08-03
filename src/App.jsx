@@ -23,14 +23,12 @@ function App() {
   }, [])
   
   return !loading ? (
-    <div className='min-h-screen flex flex-wrap content-between bg-gray-400'>
-      <div className='w-full block'>
-        <Header />
-        <main>
-        TODO:  <Outlet />
-        </main>
-        <Footer />
-      </div>
+    <div className='flex min-h-screen flex-col bg-paper'>
+      <Header />
+      <main className='flex-1'>
+        <Outlet />
+      </main>
+      <Footer />
     </div>
   ) : null
 }

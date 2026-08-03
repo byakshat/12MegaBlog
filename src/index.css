@@ -1,3 +1,61 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Signature ink-stroke underline, used under the logo and active nav items */
+.ink-stroke {
+  position: relative;
+}
+.ink-stroke::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: -4px;
+  height: 3px;
+  border-radius: 2px;
+  background: #D9A441;
+  transform: scaleX(0.9);
+}
+
+/* Typography for parsed rich-text post content (TinyMCE output) */
+.browser-css {
+  color: #1B2420;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.browser-css p {
+  margin-bottom: 1.25em;
+}
+.browser-css h1,
+.browser-css h2,
+.browser-css h3 {
+  font-family: "Fraunces", serif;
+  font-weight: 600;
+  color: #141A17;
+  margin-top: 1.5em;
+  margin-bottom: 0.6em;
+}
+.browser-css a {
+  color: #3D6350;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.browser-css img {
+  border-radius: 0.75rem;
+  margin: 1.5em 0;
+}
+.browser-css blockquote {
+  border-left: 3px solid #D9A441;
+  padding-left: 1rem;
+  color: #243530;
+  font-style: italic;
+  margin: 1.5em 0;
+}
+.browser-css ul,
+.browser-css ol {
+  margin: 0 0 1.25em 1.5em;
+}
+.browser-css li {
+  margin-bottom: 0.4em;
+}
