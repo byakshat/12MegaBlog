@@ -1,24 +1,19 @@
-import React from 'react'
-
-function Logo({ width = '100px', variant = 'light' }) {
-  const isDark = variant === 'dark'
+function Logo({ variant = "light" }) {
+  const onDark = variant === "dark"
   return (
-    <div className="flex items-center gap-2 select-none" style={{ width }}>
+    <span className="flex select-none items-center gap-2.5">
       <span
-        className={`flex h-8 w-8 flex-none items-center justify-center rounded-md font-display text-base font-semibold ${
-          isDark ? 'bg-marigold-400 text-ink-900' : 'bg-ink-800 text-marigold-400'
+        aria-hidden="true"
+        className={`flex h-9 w-9 flex-none items-center justify-center rounded-full text-[17px] font-extrabold ${
+          onDark ? "bg-white text-ink" : "bg-brand text-white"
         }`}
       >
         M
       </span>
-      <span
-        className={`ink-stroke font-display text-lg font-semibold tracking-tight ${
-          isDark ? 'text-paper' : 'text-ink-900'
-        }`}
-      >
+      <span className={`text-xl font-extrabold tracking-tight ${onDark ? "text-white" : "text-ink"}`}>
         MegaBlog
       </span>
-    </div>
+    </span>
   )
 }
 

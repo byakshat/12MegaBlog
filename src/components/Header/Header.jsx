@@ -1,65 +1,57 @@
-import React from 'react'
-import {Container,Logo,LogoutBtn} from '../index'
-import {Link} from 'react-router-dom'
-import { useSelector } from 'react-redux'
-import {useNavigate} from 'react-router-dom'
+import { Link, NavLink } from "react-router-dom"
+import { useSelector } from "react-redux"
+import { Container, Logo, LogoutBtn } from "../index"
+import buttonClass from "../../lib/buttonClass"
+
+const navClass = ({ isActive }) =>
+  `flex min-h-[44px] items-center rounded-full px-3.5 text-[15px] font-medium transition-colors hover:text-brand ${
+    isActive ? "text-ink" : "text-ink-soft"
+  }`
 
 function Header() {
-  const authStatus=useSelector((state)=>state.auth.status)
-  const navigate=useNavigate()
- const navItems = [
-    {
-      name: 'Home',
-      slug: "/",
-      active: true
-    }, 
-    {
-      name: "Login",
-      slug: "/login",
-      active: !authStatus,
-  },
-  {
-      name: "Signup",
-      slug: "/signup",
-      active: !authStatus,
-  },
-  {
-      name: "All Posts",
-      slug: "/all-posts",
-      active: authStatus,
-  },
-  {
-      name: "Add Post",
-      slug: "/add-post",
-      active: authStatus,
-  },
-  ]
+  const { status: loggedIn, userData } = useSelector((state) => state.auth)
+
   return (
-    <header className='sticky top-0 z-20 border-b border-ink-100 bg-paper/90 py-3 backdrop-blur'>
+    <header className="sticky top-0 z-20 border-b border-line bg-white/90 backdrop-blur">
       <Container>
-        <nav className='flex items-center'>
-          <Link to="/" className="mr-6">
-            <Logo width='150px' />
+        <nav aria-label="Main" className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+          <Link to="/" className="mr-2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+            <Logo />
           </Link>
-          <ul className='ml-auto flex items-center gap-1'>
-            {navItems.map((item) =>
-              item.active ? (
-                <li key={item.name}>
-                  <button
-                    onClick={() => navigate(item.slug)}
-                    className='inline-block rounded-full px-4 py-2 text-sm font-medium text-ink-700 duration-150 hover:bg-ink-100 hover:text-ink-900'
-                  >
-                    {item.name}
-                  </button>
-                </li>
-              ) : null
-            )}
-            {authStatus && (
-              <li className="ml-1">
+          <NavLink to="/" end className={navClass}>
+            Home
+          </NavLink>
+          {loggedIn && (
+            <NavLink to="/my-posts" className={navClass}>
+              My posts
+            </NavLink>
+          )}
+          <div className="ml-auto flex items-center gap-2">
+            {loggedIn ? (
+              <>
+                <Link to="/add-post" className={buttonClass("primary")}>
+                  Write
+                </Link>
                 <LogoutBtn />
-              </li>
+                <span
+                  title={userData?.name}
+                  aria-label={`Logged in as ${userData?.name || "you"}`}
+                  className="hidden h-10 w-10 items-center justify-center rounded-full bg-sun text-sm font-extrabold text-ink sm:flex"
+                >
+                  {(userData?.name || "?").charAt(0).toUpperCase()}
+                </span>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className={navClass}>
+                  Log in
+                </NavLink>
+                <Link to="/signup" className={buttonClass("dark")}>
+                  Sign up
+                </Link>
+              </>
             )}
-          </ul>
+          </div>
         </nav>
       </Container>
     </header>

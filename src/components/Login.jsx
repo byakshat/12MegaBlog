@@ -1,78 +1,76 @@
-import React,{useState} from 'react'
-import {Link,useNavigate} from 'react-router-dom'
-import {login as authLogin} from '../store/authSlice'
-import {Button,Input,Logo} from "./index"
-import {useDispatch} from "react-redux"
+import { useState } from "react"
+import { Link, useLocation, useNavigate } from "react-router-dom"
+import { useDispatch } from "react-redux"
+import { useForm } from "react-hook-form"
+import { login as authLogin } from "../store/authSlice"
 import authService from "../appwrite/auth"
-import {useForm} from "react-hook-form"
+import { friendlyError } from "../lib/errors"
+import AuthCard from "./AuthCard"
+import Button from "./Button"
+import Input from "./Input"
+import { ErrorBanner } from "./Status"
 
 function Login() {
-    const navigate=useNavigate()
-    const dispatch=useDispatch()
-    const{register,handleSubmit}=useForm()
-    const [error,setError]=useState("")
+  const navigate = useNavigate()
+  const location = useLocation()
+  const dispatch = useDispatch()
+  const [error, setError] = useState("")
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm()
 
-    const login=async(data)=>{
+  const login = async (data) => {
     setError("")
-    try{
-   const session= await authService.login(data)
-   if(session){
-const userData=await authService.getUser()
-if(userData){
-dispatch(authLogin(userData))
-navigate("/")
-}
-   }
+    try {
+      await authService.login(data)
+      const user = await authService.getCurrentUser()
+      if (!user) throw new Error("Could not log you in. Please try again.")
+      dispatch(authLogin(user))
+      navigate(location.state?.from || "/", { replace: true })
+    } catch (err) {
+      setError(friendlyError(err))
     }
-    catch(error){
-    setError(error.message)
-    }
-    }
+  }
+
   return (
-    <div className='flex w-full items-center justify-center py-10'>
-      <div className="mx-auto w-full max-w-md rounded-xl border border-ink-100 bg-white p-10 shadow-sm">
-        <div className="mb-4 flex justify-center">
-          <Logo width="150px" />
-        </div>
-        <h2 className="text-center font-display text-2xl font-semibold text-ink-900">
-          Sign in to your account
-        </h2>
-        <p className="mt-2 text-center text-sm text-ink-500">
-          Don&apos;t have an account?&nbsp;
-          <Link to="/signup" className="font-medium text-moss-600 hover:underline">
-            Sign up
+    <AuthCard
+      title="Welcome back"
+      footer={
+        <>
+          New here?{" "}
+          <Link to="/signup" state={location.state} className="font-bold text-brand hover:underline">
+            Create an account
           </Link>
-        </p>
-        {error && <p className="mt-6 text-center text-sm text-brick-500">{error}</p>}
-        <form onSubmit={handleSubmit(login)} className="mt-8">
-          <div className="space-y-5">
-            <Input
-              label="Email"
-              placeholder="Enter your email"
-              type="email"
-              {...register("email", {
-                required: true,
-                validate: {
-                  matchPatern: (value) => /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(value) ||
-                    "Email address must be a valid address",
-                }
-              })}
-            />
-            <Input
-              label="Password"
-              type="password"
-              placeholder="Enter your password"
-              {...register("password", {
-                required: true,
-              })}
-            />
-            <Button type="submit" className="w-full">
-              Sign in
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit(login)} noValidate className="mt-8 flex flex-col gap-5">
+        <ErrorBanner>{error}</ErrorBanner>
+        <Input
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          error={errors.email?.message}
+          {...register("email", {
+            required: "Enter your email.",
+            pattern: { value: /^\S+@\S+\.\S+$/, message: "That email does not look right." },
+          })}
+        />
+        <Input
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          error={errors.password?.message}
+          {...register("password", { required: "Enter your password." })}
+        />
+        <Button type="submit" disabled={isSubmitting} className="mt-1 w-full">
+          {isSubmitting ? "Logging in…" : "Log in"}
+        </Button>
+      </form>
+    </AuthCard>
   )
 }
 

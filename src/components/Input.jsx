@@ -1,23 +1,37 @@
-import React,{useId} from 'react'
+import React, { useId } from "react"
 
-const Input=React.forwardRef(function Input({
-label,
-type="text",
-className="",
-...props
-},ref){
-const id=useId()
-return (
-<div className='w-full'>
-{label && <label className='inline-block mb-1 pl-1 text-sm font-medium text-ink-700' htmlFor={id}>{label}</label>}
-<input
-            type={type}
-            className={`px-3 py-2 rounded-lg bg-white text-ink-900 outline-none focus:border-marigold-500 focus:ring-1 focus:ring-marigold-500 duration-150 border border-ink-100 w-full ${className}`}
-            ref={ref}
-            {...props}
-            id={id}
-            />
-</div>
-)
+const Input = React.forwardRef(function Input(
+  { label, type = "text", className = "", error, hint, ...props },
+  ref
+) {
+  const id = useId()
+  return (
+    <div className="w-full">
+      {label && (
+        <label className="mb-1.5 inline-block text-sm font-bold text-ink" htmlFor={id}>
+          {label}
+        </label>
+      )}
+      <input
+        type={type}
+        id={id}
+        ref={ref}
+        aria-invalid={error ? "true" : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={`min-h-[48px] w-full rounded-xl border bg-white px-4 text-ink outline-none transition-colors placeholder:text-ink-soft/70 focus:border-brand focus:ring-2 focus:ring-brand/20 ${
+          error ? "border-danger" : "border-line"
+        } ${className}`}
+        {...props}
+      />
+      {error ? (
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">
+          {error}
+        </p>
+      ) : (
+        hint && <p className="mt-1.5 text-sm text-ink-soft">{hint}</p>
+      )}
+    </div>
+  )
 })
+
 export default Input

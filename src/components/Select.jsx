@@ -1,27 +1,26 @@
-import React, {useId} from 'react'
+import React, { useId } from "react"
 
-function Select({
-    options,
-    label,
-    className,
-    ...props
-}, ref) {
-    const id = useId()
+function Select({ options, label, className = "", ...props }, ref) {
+  const id = useId()
   return (
-    <div className='w-full'>
-        {label && <label htmlFor={id} className='inline-block mb-1 pl-1 text-sm font-medium text-ink-700'>{label}</label>}
-        <select
+    <div className="w-full">
+      {label && (
+        <label htmlFor={id} className="mb-1.5 inline-block text-sm font-bold text-ink">
+          {label}
+        </label>
+      )}
+      <select
         {...props}
         id={id}
         ref={ref}
-        className={`px-3 py-2 rounded-lg bg-white text-ink-900 outline-none focus:border-marigold-500 focus:ring-1 focus:ring-marigold-500 duration-150 border border-ink-100 w-full ${className}`}
-        >
-            {options?.map((option) => (
-                <option key={option} value={option}>
-                    {option}
-                </option>
-            ))}
-        </select>
+        className={`min-h-[48px] w-full rounded-xl border border-line bg-white px-4 text-ink outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20 ${className}`}
+      >
+        {options?.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
     </div>
   )
 }

@@ -1,23 +1,34 @@
-import React from 'react'
-import appwriteService from "../appwrite/config"
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom"
+import Cover from "./Cover"
+import { useReveal } from "../lib/motion"
+import { excerpt, formatDate, readMinutes } from "../lib/post"
 
-function PostCard({ $id, title, featuredImage }) {
+function PostCard({ $id, title, content, featuredImage, status, $createdAt, showStatus = false }) {
+  const ref = useReveal()
   return (
-    <Link to={`/post/${$id}`} className="group block">
-      <div className="h-full overflow-hidden rounded-xl border border-ink-100 bg-white shadow-sm transition duration-200 group-hover:-translate-y-1 group-hover:shadow-md">
-        <div className="aspect-[16/10] w-full overflow-hidden bg-ink-50">
-          <img
-            src={appwriteService.getFilePreview(featuredImage)}
-            alt={title}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-          />
-        </div>
-        <div className="p-4">
-          <h2 className="font-display text-lg font-semibold leading-snug text-ink-900 group-hover:text-moss-600">
-            {title}
-          </h2>
-        </div>
+    <Link
+      ref={ref}
+      to={`/post/${$id}`}
+      className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-card transition duration-200 hover:-translate-y-1 hover:shadow-lift focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    >
+      <div className="relative">
+        <Cover fileId={featuredImage} title={title} className="aspect-[16/10] w-full" />
+        {showStatus && (
+          <span
+            className={`absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-bold ${
+              status === "active" ? "bg-mint text-ink" : "bg-sun text-ink"
+            }`}
+          >
+            {status === "active" ? "Published" : "Draft"}
+          </span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-2.5 p-6">
+        <h3 className="text-xl font-extrabold leading-snug text-ink group-hover:text-brand">{title}</h3>
+        <p className="text-[15px] leading-relaxed text-ink-soft">{excerpt(content, 110)}</p>
+        <p className="mt-auto pt-1 text-sm text-ink-soft">
+          {formatDate($createdAt)} · {readMinutes(content)} min read
+        </p>
       </div>
     </Link>
   )

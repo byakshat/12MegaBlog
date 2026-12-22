@@ -1,71 +1,105 @@
-import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import appwriteService from "../appwrite/config";
-import { Button, Container } from "../components";
-import parse from "html-react-parser";
-import { useSelector } from "react-redux";
+import { useMemo, useState } from "react"
+import { Link, useNavigate, useParams } from "react-router-dom"
+import { useSelector } from "react-redux"
+import parse from "html-react-parser"
+import appwriteService from "../appwrite/config"
+import { Button, Container, Cover } from "../components"
+import { ErrorBanner, Message, Spinner } from "../components/Status"
+import usePost from "../hooks/usePost"
+import buttonClass from "../lib/buttonClass"
+import { friendlyError } from "../lib/errors"
+import { formatDate, readMinutes } from "../lib/post"
+import { sanitizeHtml } from "../lib/sanitize"
+import NotFound from "./NotFound"
 
 export default function Post() {
-    const [post, setPost] = useState(null);
-    const { slug } = useParams();
-    const navigate = useNavigate();
+  const { slug } = useParams()
+  const navigate = useNavigate()
+  const userData = useSelector((state) => state.auth.userData)
+  const { status, post, error } = usePost(slug)
+  const [confirming, setConfirming] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState("")
 
-    const userData = useSelector((state) => state.auth.userData);
+  const body = useMemo(() => (post ? parse(sanitizeHtml(post.content)) : null), [post])
 
-    const isAuthor = post && userData ? post.userId === userData.$id : false;
+  if (status === "loading") return <Spinner />
+  if (status === "error") return <Message title="Could not load the post" text={error} />
 
-    useEffect(() => {
-        if (slug) {
-            appwriteService.getPost(slug).then((post) => {
-                if (post) setPost(post);
-                else navigate("/");
-            });
-        } else navigate("/");
-    }, [slug, navigate]);
+  const isAuthor = Boolean(post && userData && post.userId === userData.$id)
+  if (status === "missing" || (post.status !== "active" && !isAuthor)) {
+    return <NotFound title="Post not found" text="It may have been removed, or it is not published yet." />
+  }
 
-    const deletePost = () => {
-        appwriteService.deletePost(post.$id).then((status) => {
-            if (status) {
-                appwriteService.deleteFile(post.featuredImage);
-                navigate("/");
-            }
-        });
-    };
+  const deletePost = async () => {
+    setDeleting(true)
+    setDeleteError("")
+    try {
+      await appwriteService.deletePost(post.$id)
+      appwriteService.deleteFile(post.featuredImage)
+      navigate("/my-posts", { replace: true })
+    } catch (err) {
+      setDeleteError(friendlyError(err))
+      setDeleting(false)
+    }
+  }
 
-    return post ? (
-        <div className="py-8">
-            <Container>
-                <div className="max-w-3xl mx-auto">
-                    <div className="relative mb-6 w-full overflow-hidden rounded-xl border border-ink-100 bg-ink-50">
-                        <img
-                            src={appwriteService.getFilePreview(post.featuredImage)}
-                            alt={post.title}
-                            className="w-full max-h-[480px] object-cover"
-                        />
+  return (
+    <article className="py-10">
+      <Container className="max-w-3xl">
+        <Link to="/" className="inline-flex min-h-[44px] items-center text-sm font-bold text-brand hover:underline">
+          ← All posts
+        </Link>
+        {post.status !== "active" && (
+          <p className="mt-2 block w-fit rounded-full bg-sun px-3 py-1 text-xs font-bold text-ink">
+            Draft: only you can see this
+          </p>
+        )}
+        <h1 className="mt-3 break-words text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">
+          {post.title}
+        </h1>
+        <p className="mt-4 text-ink-soft">
+          {formatDate(post.$createdAt)} · {readMinutes(post.content)} min read
+        </p>
 
-                        {isAuthor && (
-                            <div className="absolute right-4 top-4 flex gap-2 rounded-full bg-ink-900/60 p-1.5 backdrop-blur">
-                                <Link to={`/edit-post/${post.$id}`}>
-                                    <Button bgColor="bg-moss-500 hover:bg-moss-600" className="shadow-none">
-                                        Edit
-                                    </Button>
-                                </Link>
-                                <Button
-                                    bgColor="bg-brick-500 hover:bg-brick-600"
-                                    className="shadow-none"
-                                    onClick={deletePost}
-                                >
-                                    Delete
-                                </Button>
-                            </div>
-                        )}
-                    </div>
-                    <div className="mb-6 w-full">
-                        <h1 className="font-display text-3xl font-semibold text-ink-900">{post.title}</h1>
-                    </div>
-                    <div className="browser-css">{parse(post.content)}</div>
-                </div>
-            </Container>
-        </div>
-    ) : null;
+        {isAuthor && (
+          <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl bg-brand-tint p-4">
+            <span className="mr-auto text-sm font-bold text-ink">You wrote this post</span>
+            {confirming ? (
+              <>
+                <span className="text-sm text-ink">Delete it for good?</span>
+                <Button variant="danger" disabled={deleting} onClick={deletePost}>
+                  {deleting ? "Deleting…" : "Yes, delete"}
+                </Button>
+                <Button variant="outline" disabled={deleting} onClick={() => setConfirming(false)}>
+                  Cancel
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link to={`/edit-post/${post.$id}`} className={buttonClass("dark")}>
+                  Edit
+                </Link>
+                <Button variant="outline" onClick={() => setConfirming(true)}>
+                  Delete
+                </Button>
+              </>
+            )}
+          </div>
+        )}
+        {deleteError && (
+          <div className="mt-4">
+            <ErrorBanner>{deleteError}</ErrorBanner>
+          </div>
+        )}
+
+        <Cover
+          fileId={post.featuredImage}
+          title={post.title}
+          className="mt-8 aspect-[16/9] w-full rounded-3xl shadow-card"
+        />
+        <div className="post-body mt-10">{body}</div>
+      </Container>
+    </article>
+  )
 }

@@ -1,31 +1,29 @@
-import React,{useState,useEffect} from 'react'
-import {Container,PostForm} from '../components'
-import appwriteService from "../appwrite/config"
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from "react-router-dom"
+import { useSelector } from "react-redux"
+import { Container } from "../components"
+import PostForm from "../components/post-form/LazyPostForm"
+import { Message, Spinner } from "../components/Status"
+import usePost from "../hooks/usePost"
+import NotFound from "./NotFound"
 
 function EditPost() {
-    const[post,setPosts]=useState(null)
-    const {slug}=useParams()
-    const navigate=useNavigate()
+  const { slug } = useParams()
+  const userData = useSelector((state) => state.auth.userData)
+  const { status, post, error } = usePost(slug)
 
-    useEffect(()=>{
-    if(slug){
-    appwriteService.getPost(slug).then((post)=>{
-    if(post){
-    setPosts(post)
-    }
-    })
-    } else{
-    navigate('/')
-    }
-    },[slug,navigate])
-  return post? (
-<div className='py-8'>
-<Container>
-<PostForm post={post}/>
-</Container>
-</div>
-  ) : null
+  if (status === "loading") return <Spinner />
+  if (status === "error") return <Message title="Could not load the post" text={error} />
+  if (status === "missing") return <NotFound title="Post not found" />
+  if (post.userId !== userData?.$id) {
+    return <NotFound title="This is not your post" text="You can only edit posts you wrote." />
+  }
+
+  return (
+    <Container className="py-10">
+      <h1 className="mb-8 text-4xl font-extrabold tracking-tight text-ink">Edit post</h1>
+      <PostForm post={post} />
+    </Container>
+  )
 }
 
 export default EditPost

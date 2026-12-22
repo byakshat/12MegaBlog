@@ -1,39 +1,24 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-  "./index.html",
-  "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
       colors: {
-        ink: {
-          50: "#F2F4F3",
-          100: "#E1E6E3",
-          300: "#93A39B",
-          500: "#3E5249",
-          700: "#243530",
-          800: "#1B2420",
-          900: "#141A17",
-        },
-        paper: "#FAF9F6",
-        marigold: {
-          400: "#E4B75B",
-          500: "#D9A441",
-          600: "#B9852B",
-        },
-        moss: {
-          500: "#4C7A5E",
-          600: "#3D6350",
-        },
-        brick: {
-          500: "#B54834",
-          600: "#9B3B2A",
-        },
+        ink: { DEFAULT: "#1a1433", soft: "#5b5675" },
+        brand: { DEFAULT: "#4b3bff", dark: "#3a2bdb", tint: "#f1eeff" },
+        sun: "#ffe27a",
+        rose: "#ffc2d4",
+        mint: "#b8f0d8",
+        lilac: "#d3caff",
+        line: "#e7e4f2",
+        danger: "#c62828",
       },
       fontFamily: {
-        display: ["Fraunces", "serif"],
-        sans: ["Inter", "system-ui", "sans-serif"],
+        sans: ["DM Sans", "system-ui", "sans-serif"],
+      },
+      boxShadow: {
+        card: "0 10px 30px rgba(26, 20, 51, 0.10)",
+        lift: "0 18px 50px rgba(26, 20, 51, 0.16)",
       },
     },
   },
