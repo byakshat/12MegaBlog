@@ -1,13 +1,12 @@
-import React from 'react'
-import { Container, PostForm } from '../components'
+import { Container } from "../components"
+import PostForm from "../components/post-form/LazyPostForm"
 
 function AddPost() {
   return (
-    <div className='py-8'>
-        <Container>
-            <PostForm />
-        </Container>
-    </div>
+    <Container className="py-10">
+      <h1 className="mb-8 text-4xl font-extrabold tracking-tight text-ink">Write a post</h1>
+      <PostForm />
+    </Container>
   )
 }
 

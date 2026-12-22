@@ -2,60 +2,69 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Signature ink-stroke underline, used under the logo and active nav items */
-.ink-stroke {
-  position: relative;
-}
-.ink-stroke::after {
-  content: "";
-  position: absolute;
-  left: 2px;
-  right: 2px;
-  bottom: -4px;
-  height: 3px;
-  border-radius: 2px;
-  background: #D9A441;
-  transform: scaleX(0.9);
-}
-
-/* Typography for parsed rich-text post content (TinyMCE output) */
-.browser-css {
-  color: #1B2420;
-  font-size: 1.0625rem;
+.post-body {
+  color: #1a1433;
+  font-size: 1.125rem;
   line-height: 1.75;
+  overflow-wrap: anywhere;
 }
-.browser-css p {
+.post-body p {
   margin-bottom: 1.25em;
 }
-.browser-css h1,
-.browser-css h2,
-.browser-css h3 {
-  font-family: "Fraunces", serif;
-  font-weight: 600;
-  color: #141A17;
-  margin-top: 1.5em;
-  margin-bottom: 0.6em;
+.post-body h1,
+.post-body h2,
+.post-body h3,
+.post-body h4 {
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 1.6em 0 0.6em;
 }
-.browser-css a {
-  color: #3D6350;
+.post-body h1 { font-size: 1.75rem; }
+.post-body h2 { font-size: 1.5rem; }
+.post-body h3 { font-size: 1.25rem; }
+.post-body a {
+  color: #4b3bff;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.browser-css img {
-  border-radius: 0.75rem;
+.post-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 1rem;
   margin: 1.5em 0;
 }
-.browser-css blockquote {
-  border-left: 3px solid #D9A441;
+.post-body blockquote {
+  border-left: 4px solid #d3caff;
   padding-left: 1rem;
-  color: #243530;
-  font-style: italic;
+  color: #5b5675;
   margin: 1.5em 0;
 }
-.browser-css ul,
-.browser-css ol {
+.post-body ul,
+.post-body ol {
   margin: 0 0 1.25em 1.5em;
 }
-.browser-css li {
+.post-body ul { list-style: disc; }
+.post-body ol { list-style: decimal; }
+.post-body li {
   margin-bottom: 0.4em;
+}
+.post-body pre {
+  background: #1a1433;
+  color: #f1eeff;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  margin: 1.5em 0;
+}
+.post-body table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1.5em 0;
+}
+.post-body td,
+.post-body th {
+  border: 1px solid #e7e4f2;
+  padding: 0.5rem 0.75rem;
 }

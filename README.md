@@ -1,16 +1,53 @@
-# React + Vite
+# MegaBlog
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A blog app where anyone can read posts and logged-in users can write their own.
 
-Currently, two official plugins are available:
+Live: https://12-mega-blog-gray.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What it does
 
-## React Compiler
+- Sign up, log in, log out
+- Write a post with a rich text editor and a cover image
+- Save a post as a draft (only you can see it) or publish it
+- Edit and delete your own posts
+- Search posts and sort by newest or oldest
+- My posts page with your published posts and drafts
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Stack
 
-## Expanding the ESLint configuration
+React 19, Vite, Redux Toolkit, React Router, React Hook Form, Tailwind CSS, TinyMCE, Appwrite (auth, database, storage).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Run it locally
+
+```bash
+npm install
+cp .env.sample .env
+npm run dev
+```
+
+Fill `.env` with your own Appwrite project values.
+
+```bash
+npm test        # unit tests
+npm run lint
+npm run build
+```
+
+## Appwrite setup
+
+Table `posts` with these columns (all required text):
+
+`title`, `content`, `featuredImage`, `status`, `userId`
+
+Permissions matter here, because the browser talks to Appwrite directly:
+
+- Table: turn on **Row level security**. Give **All users** only **Create**.
+- Bucket: turn on **File level security**. Give **All users** only **Create**.
+- Apps: register `localhost` and your deployed hostname as web apps.
+
+Each post then gets its own permissions when it is saved: a published post can be read by anyone, a draft only by its author, and only the author can update or delete it.
+
+## Notes
+
+- Post HTML is sanitised with DOMPurify before it is shown.
+- `vercel.json` sends every route to `index.html` so refreshing a post page works.

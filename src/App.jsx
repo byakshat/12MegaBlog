@@ -1,36 +1,42 @@
-import React, { useState, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
-import './App.css'
+import { useEffect, useState } from "react"
+import { useDispatch } from "react-redux"
+import { Outlet, ScrollRestoration } from "react-router-dom"
 import authService from "./appwrite/auth"
-import {login, logout} from "./store/authSlice"
-import { Footer, Header } from './components'
-import { Outlet } from 'react-router-dom'
+import { login, logout } from "./store/authSlice"
+import { missingConfig } from "./conf/conf"
+import { Footer, Header } from "./components"
+import { Message, Spinner } from "./components/Status"
 
 function App() {
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(missingConfig.length === 0)
   const dispatch = useDispatch()
 
   useEffect(() => {
-    authService.getCurrentUser()
-    .then((userData) => {
-      if (userData) {
-        dispatch(login({userData}))
-      } else {
-        dispatch(logout())
-      }
-    })
-    .finally(() => setLoading(false))
-  }, [])
-  
-  return !loading ? (
-    <div className='flex min-h-screen flex-col bg-paper'>
+    if (missingConfig.length > 0) return
+    authService
+      .getCurrentUser()
+      .then((user) => dispatch(user ? login(user) : logout()))
+      .catch(() => dispatch(logout()))
+      .finally(() => setLoading(false))
+  }, [dispatch])
+
+  if (missingConfig.length > 0) {
+    return (
+      <Message
+        title="Setup needed"
+        text={`These settings are missing from the .env file: ${missingConfig.join(", ")}`}
+      />
+    )
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-white">
       <Header />
-      <main className='flex-1'>
-        <Outlet />
-      </main>
+      <main className="flex-1">{loading ? <Spinner /> : <Outlet />}</main>
       <Footer />
+      <ScrollRestoration />
     </div>
-  ) : null
+  )
 }
 
 export default App

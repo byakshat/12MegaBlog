@@ -1,126 +1,133 @@
-import React, { useCallback } from "react";
-import { useForm } from "react-hook-form";
-import { Button, Input, RTE, Select } from "..";
-import appwriteService from "../../appwrite/config";
-import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useEffect, useState } from "react"
+import { useForm } from "react-hook-form"
+import { useNavigate } from "react-router-dom"
+import { useSelector } from "react-redux"
+import appwriteService from "../../appwrite/config"
+import { friendlyError } from "../../lib/errors"
+import { IMAGE_TYPES, MAX_CONTENT_CHARS, checkImage, makePostId, plainText } from "../../lib/post"
+import Button from "../Button"
+import Cover from "../Cover"
+import Input from "../Input"
+import RTE from "../RTE"
+import Select from "../Select"
+import { ErrorBanner } from "../Status"
+
+const STATUS_OPTIONS = [
+  { value: "active", label: "Published (everyone can read)" },
+  { value: "inactive", label: "Draft (only you can see)" },
+]
 
 export default function PostForm({ post }) {
-    const { register, handleSubmit, watch, setValue, control, getValues } = useForm({
-        defaultValues: {
-            title: post?.title || "",
-            slug: post?.$id || "",
-            content: post?.content || "",
-            status: post?.status || "active",
-        },
-    });
+  const navigate = useNavigate()
+  const userData = useSelector((state) => state.auth.userData)
+  const [error, setError] = useState("")
+  const [preview, setPreview] = useState("")
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: {
+      title: post?.title || "",
+      content: post?.content || "",
+      status: post?.status || "active",
+    },
+  })
 
-    const navigate = useNavigate();
-    const userData = useSelector((state) => state.auth.userData);
+  useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview])
 
-    const submit = async (data) => {
-        if (post) {
-            const file = data.image[0] ? await appwriteService.uploadFile(data.image[0]) : null;
+  const submit = async (data) => {
+    setError("")
+    const file = data.image?.[0]
+    let uploaded = null
+    try {
+      if (file) uploaded = await appwriteService.uploadFile(file, userData.$id)
+      const fields = {
+        title: data.title.trim(),
+        content: data.content,
+        status: data.status,
+        userId: userData.$id,
+        featuredImage: uploaded ? uploaded.$id : post?.featuredImage,
+      }
+      const saved = post
+        ? await appwriteService.updatePost(post.$id, fields)
+        : await appwriteService.createPost(makePostId(fields.title), fields)
+      // the old image is removed only after the post points at the new one
+      if (post && uploaded) appwriteService.deleteFile(post.featuredImage)
+      navigate(`/post/${saved.$id}`)
+    } catch (err) {
+      if (uploaded) appwriteService.deleteFile(uploaded.$id)
+      setError(friendlyError(err))
+    }
+  }
 
-            if (file) {
-                appwriteService.deleteFile(post.featuredImage);
-            }
+  return (
+    <form onSubmit={handleSubmit(submit)} noValidate className="grid gap-8 lg:grid-cols-3">
+      <div className="flex flex-col gap-5 lg:col-span-2">
+        <ErrorBanner>{error}</ErrorBanner>
+        <Input
+          label="Title"
+          placeholder="What is this post about?"
+          error={errors.title?.message}
+          {...register("title", {
+            validate: (value) => value.trim().length > 0 || "Give your post a title.",
+            maxLength: { value: 120, message: "Keep the title under 120 characters." },
+          })}
+        />
+        <RTE
+          label="Content"
+          name="content"
+          control={control}
+          defaultValue={post?.content || ""}
+          error={errors.content?.message}
+          rules={{
+            validate: (value = "") => {
+              if (plainText(value).length === 0 && !/<img/i.test(value)) return "Write something before saving."
+              if (value.length > MAX_CONTENT_CHARS) return "This post is too long. Please shorten it a little."
+              return true
+            },
+          }}
+        />
+      </div>
 
-            const dbPost = await appwriteService.updatePost(post.$id, {
-                ...data,
-                featuredImage: file ? file.$id : undefined,
-            });
-
-            if (dbPost) {
-                navigate(`/post/${dbPost.$id}`);
-            }
-        } else {
-            const file = await appwriteService.uploadFile(data.image[0]);
-
-            if (file) {
-                const fileId = file.$id;
-                data.featuredImage = fileId;
-                const dbPost = await appwriteService.createPost({ ...data, userId: userData.$id });
-
-                if (dbPost) {
-                    navigate(`/post/${dbPost.$id}`);
-                }
-            }
-        }
-    };
-
-    const slugTransform = useCallback((value) => {
-        if (value && typeof value === "string")
-            return value
-                .trim()
-                .toLowerCase()
-                .replace(/[^a-zA-Z\d\s]+/g, "-")
-                .replace(/\s/g, "-");
-
-        return "";
-    }, []);
-
-    React.useEffect(() => {
-        const subscription = watch((value, { name }) => {
-            if (name === "title") {
-                setValue("slug", slugTransform(value.title), { shouldValidate: true });
-            }
-        });
-
-        return () => subscription.unsubscribe();
-    }, [watch, slugTransform, setValue]);
-
-    return (
-        <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-6 lg:flex-row lg:flex-wrap">
-            <div className="w-full px-2 lg:w-2/3">
-                <Input
-                    label="Title"
-                    placeholder="Title"
-                    className="mb-4"
-                    {...register("title", { required: true })}
-                />
-                <Input
-                    label="Slug"
-                    placeholder="Slug"
-                    className="mb-4"
-                    {...register("slug", { required: true })}
-                    onInput={(e) => {
-                        setValue("slug", slugTransform(e.currentTarget.value), { shouldValidate: true });
-                    }}
-                />
-                <RTE label="Content" name="content" control={control} defaultValue={getValues("content")} />
-            </div>
-            <div className="w-full px-2 lg:w-1/3">
-                <Input
-                    label="Featured Image"
-                    type="file"
-                    className="mb-4"
-                    accept="image/png, image/jpg, image/jpeg, image/gif"
-                    {...register("image", { required: !post })}
-                />
-                {post && (
-                    <div className="mb-4 w-full overflow-hidden rounded-lg border border-ink-100">
-                        <img
-                            src={appwriteService.getFilePreview(post.featuredImage)}
-                            alt={post.title}
-                            className="w-full object-cover"
-                        />
-                    </div>
-                )}
-                <Select
-                    options={["active", "inactive"]}
-                    label="Status"
-                    className="mb-4"
-                    {...register("status", { required: true })}
-                />
-                <Button
-                    type="submit"
-                    bgColor={post ? "bg-moss-500 hover:bg-moss-600" : undefined}
-                    className="w-full"
-                >
-                    {post ? "Update" : "Submit"}
-                </Button>
-            </div>
-        </form>
-    );
+      <aside className="flex flex-col gap-5">
+        <div>
+          <Input
+            label="Cover image"
+            type="file"
+            accept={IMAGE_TYPES.join(",")}
+            hint="PNG, JPG, GIF or WebP, up to 5 MB."
+            error={errors.image?.message}
+            className="py-2.5 file:mr-3 file:rounded-full file:border-0 file:bg-brand-tint file:px-4 file:py-1.5 file:text-sm file:font-bold file:text-brand"
+            {...register("image", {
+              validate: (files) => {
+                const file = files?.[0]
+                if (!file && post) return true
+                return checkImage(file) || true
+              },
+              onChange: (event) => {
+                const file = event.target.files?.[0]
+                setPreview(file ? URL.createObjectURL(file) : "")
+              },
+            })}
+          />
+          <div className="mt-3 overflow-hidden rounded-2xl border border-line">
+            {preview ? (
+              <img src={preview} alt="Selected cover preview" className="aspect-[16/10] w-full object-cover" />
+            ) : (
+              <Cover fileId={post?.featuredImage} title={post?.title || "new"} className="aspect-[16/10] w-full" />
+            )}
+          </div>
+        </div>
+        <Select label="Visibility" options={STATUS_OPTIONS} {...register("status", { required: true })} />
+        <Button type="submit" disabled={isSubmitting} className="w-full">
+          {isSubmitting ? "Saving…" : post ? "Save changes" : "Publish post"}
+        </Button>
+        <Button variant="outline" disabled={isSubmitting} className="w-full" onClick={() => navigate(-1)}>
+          Cancel
+        </Button>
+      </aside>
+    </form>
+  )
 }
